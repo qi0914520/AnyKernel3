@@ -663,7 +663,7 @@ jobs:
               else
                 VF=KernelSU/kernel/Kbuild
               fi
-              sed -i -E 's|^KSU_VERSION_FULL[[:space:]]*:=.*|KSU_VERSION_FULL := v3.0.1-ILOVE BeiJing|' "$VF"
+              sed -i -E 's|^KSU_VERSION_FULL[[:space:]]*:=.*|KSU_VERSION_FULL := v3.0.1-ILOVE\\ BeiJing|' "$VF"
               grep -n '^KSU_VERSION_FULL' "$VF"
               ;;
             "BakaSU")
