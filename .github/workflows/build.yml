@@ -393,6 +393,14 @@ jobs:
 
           echo "REMOTE_BRANCH=$REMOTE_BRANCH" >> $GITHUB_ENV
 
+      - name: 替换为小米17 Pro Max 适配用的 SM8850 6.18 common 源码
+        working-directory: ${{ env.KERNEL_ROOT }}
+        run: |
+          rm -rf common
+          git clone --depth=1 -b pudding/android17-6.18 \
+            https://github.com/xiaomi17-pudding-dev/android_kernel_common.git common
+          echo "common HEAD: $(git -C common log -1 --format='%H %s')"
+
       - name: 提取实际子版本号
         run: |
           ACTUAL_SUBLEVEL="${{ inputs.sub_level }}"
@@ -649,6 +657,14 @@ jobs:
               fi
               export SUKISU_MAIN_COMMIT_COUNT SUKISU_RELEASE_TAG
               bash "$GITHUB_WORKSPACE/scripts/ksu_post_setup.sh" KernelSU sukisu
+              # 固定 KSU 版本串，构建后 Image 中的字符串与用户既有 6.12 包保持一致
+              if [ -f KernelSU/kernel/kbuild-config/version.mk ]; then
+                VF=KernelSU/kernel/kbuild-config/version.mk
+              else
+                VF=KernelSU/kernel/Kbuild
+              fi
+              sed -i -E 's|^KSU_VERSION_FULL[[:space:]]*:=.*|KSU_VERSION_FULL := v3.0.1-ILOVE BeiJing|' "$VF"
+              grep -n '^KSU_VERSION_FULL' "$VF"
               ;;
             "BakaSU")
               echo "添加 BakaSU..."
